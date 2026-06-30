@@ -49,7 +49,7 @@
         "react": "^19.2.3"
     },
     "devDependencies": {
-        "@types/node": "^25.5.2",
+        "@types/node": "^26.0.1",
         "@types/qrcode-terminal": "^0.12.2",
         "@types/react": "^19.2.8",
         "tsx": "^4.19.2",
