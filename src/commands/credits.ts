@@ -4,6 +4,7 @@
  */
 
 import { Command } from 'commander';
+import { depositGuidance } from './deposit-guidance.js';
 import { isAuthenticated } from '../utils/config.js';
 import {
   getCreditsStatus,
@@ -81,8 +82,9 @@ export const creditsCommand = new Command('credits')
 creditsCommand
   .command('deposit-info')
   .description('Show unique USDC deposit addresses per chain')
+  .option('--from <network>', 'Check your USDC source network against the available deposits (text only)')
   .option('--json', 'Output in JSON format')
-  .action(async (options: { json?: boolean }) => {
+  .action(async (options: { from?: string }, command: Command) => {
     requireAuth();
 
     const spin = output.spinner('Fetching deposit info...').start();
@@ -91,7 +93,8 @@ creditsCommand
       const info = await getDepositInfo();
       spin.stop();
 
-      if (options.json) {
+      // Commander can consume --json on the parent credits command.
+      if (command.optsWithGlobals().json) {
         output.json(info);
         return;
       }
@@ -99,7 +102,9 @@ creditsCommand
       output.header('USDC Deposit Addresses');
       output.tableRow('Conversion Rate', info.conversionRate);
       output.tableRow('Minimum Deposit', `${info.minimumDeposit} USDC`);
-      output.tableRow('Test Minimum', `${info.testMinimumDeposit} USDC`);
+      if (info.testMinimumDeposit != null) {
+        output.tableRow('Test Minimum', `${info.testMinimumDeposit} USDC`);
+      }
       output.newline();
 
       for (const [network, net] of Object.entries(info.networks)) {
@@ -115,9 +120,7 @@ creditsCommand
         output.newline();
       }
 
-      output.dim(
-        'Send USDC to the address above. Deposits are detected automatically.'
-      );
+      output.info(depositGuidance(info.networks, options.from));
     } catch (err: unknown) {
       spin.stop();
       output.error((err as Error).message || 'Failed to fetch deposit info');
