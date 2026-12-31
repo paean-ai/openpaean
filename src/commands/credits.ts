@@ -4,6 +4,7 @@
  */
 
 import { Command } from 'commander';
+import { depositGuidance } from './deposit-guidance.js';
 import { isAuthenticated } from '../utils/config.js';
 import {
   getCreditsStatus,
@@ -81,8 +82,9 @@ export const creditsCommand = new Command('credits')
 creditsCommand
   .command('deposit-info')
   .description('Show unique USDC deposit addresses per chain')
+  .option('--from <network>', 'Check your USDC source network against the available deposits (text only)')
   .option('--json', 'Output in JSON format')
-  .action(async (options: { json?: boolean }) => {
+  .action(async (options: { from?: string }, command: Command) => {
     requireAuth();
 
     const spin = output.spinner('Fetching deposit info...').start();
@@ -91,7 +93,8 @@ creditsCommand
       const info = await getDepositInfo();
       spin.stop();
 
-      if (options.json) {
+      // Commander can consume --json on the parent credits command.
+      if (command.optsWithGlobals().json) {
         output.json(info);
         return;
       }
@@ -99,7 +102,9 @@ creditsCommand
       output.header('USDC Deposit Addresses');
       output.tableRow('Conversion Rate', info.conversionRate);
       output.tableRow('Minimum Deposit', `${info.minimumDeposit} USDC`);
-      output.tableRow('Test Minimum', `${info.testMinimumDeposit} USDC`);
+      if (info.testMinimumDeposit != null) {
+        output.tableRow('Test Minimum', `${info.testMinimumDeposit} USDC`);
+      }
       output.newline();
 
       for (const [network, net] of Object.entries(info.networks)) {
@@ -115,9 +120,7 @@ creditsCommand
         output.newline();
       }
 
-      output.dim(
-        'Send USDC to the address above. Deposits are detected automatically.'
-      );
+      output.info(depositGuidance(info.networks, options.from));
     } catch (err: unknown) {
       spin.stop();
       output.error((err as Error).message || 'Failed to fetch deposit info');
@@ -130,7 +133,7 @@ creditsCommand
   .command('deposit-poll')
   .description('Trigger blockchain scan and show pending/confirmed deposits')
   .option('--json', 'Output in JSON format')
-  .action(async (options: { json?: boolean }) => {
+  .action(async (_options: unknown, command: Command) => {
     requireAuth();
 
     const spin = output.spinner('Scanning blockchain for deposits...').start();
@@ -139,7 +142,7 @@ creditsCommand
       const result = await pollDeposits();
       spin.stop();
 
-      if (options.json) {
+      if (command.optsWithGlobals().json) {
         output.json(result);
         return;
       }
@@ -168,7 +171,7 @@ creditsCommand
   .command('deposit-history')
   .description('Show confirmed deposit history')
   .option('--json', 'Output in JSON format')
-  .action(async (options: { json?: boolean }) => {
+  .action(async (_options: unknown, command: Command) => {
     requireAuth();
 
     const spin = output.spinner('Fetching deposit history...').start();
@@ -177,7 +180,7 @@ creditsCommand
       const result = await getDepositHistory();
       spin.stop();
 
-      if (options.json) {
+      if (command.optsWithGlobals().json) {
         output.json(result);
         return;
       }
@@ -205,7 +208,7 @@ creditsCommand
   .command('deposit-status <txHash>')
   .description('Check the status of a specific deposit transaction')
   .option('--json', 'Output in JSON format')
-  .action(async (txHash: string, options: { json?: boolean }) => {
+  .action(async (txHash: string, _options: unknown, command: Command) => {
     requireAuth();
 
     const spin = output.spinner('Checking transaction status...').start();
@@ -214,7 +217,7 @@ creditsCommand
       const result = await getDepositStatus(txHash);
       spin.stop();
 
-      if (options.json) {
+      if (command.optsWithGlobals().json) {
         output.json(result);
         return;
       }

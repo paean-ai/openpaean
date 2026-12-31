@@ -139,6 +139,15 @@ Response:
 }
 ```
 
+For a manual check, run `openpaean credits deposit-info --from arbitrum` with
+the network holding your USDC. If a matching network is listed, use its own
+deposit address and verify the token. If you hold native USDC on Arbitrum,
+Ethereum, Optimism or Polygon and only have a Base deposit option for those
+funds, the CLI can show an optional Bitpont quote link. Check fees and the
+minimum received. Bridge to your own wallet first, then make the deposit.
+The CLI never opens the link or passes an address or amount. Use `--json`
+to get only the original API response.
+
 ### Step 3: Send USDC via paean-pay-mcp
 
 The agent calls the `send_usdc` MCP tool:

@@ -43,7 +43,7 @@ export interface DepositInfo {
   conversionRate: string;
   conversionRateNumeric: number;
   minimumDeposit: number;
-  testMinimumDeposit: number;
+  testMinimumDeposit?: number;
 }
 
 export async function getDepositInfo(): Promise<DepositInfo> {
