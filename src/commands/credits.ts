@@ -133,7 +133,7 @@ creditsCommand
   .command('deposit-poll')
   .description('Trigger blockchain scan and show pending/confirmed deposits')
   .option('--json', 'Output in JSON format')
-  .action(async (options: { json?: boolean }) => {
+  .action(async (_options: unknown, command: Command) => {
     requireAuth();
 
     const spin = output.spinner('Scanning blockchain for deposits...').start();
@@ -142,7 +142,7 @@ creditsCommand
       const result = await pollDeposits();
       spin.stop();
 
-      if (options.json) {
+      if (command.optsWithGlobals().json) {
         output.json(result);
         return;
       }
@@ -171,7 +171,7 @@ creditsCommand
   .command('deposit-history')
   .description('Show confirmed deposit history')
   .option('--json', 'Output in JSON format')
-  .action(async (options: { json?: boolean }) => {
+  .action(async (_options: unknown, command: Command) => {
     requireAuth();
 
     const spin = output.spinner('Fetching deposit history...').start();
@@ -180,7 +180,7 @@ creditsCommand
       const result = await getDepositHistory();
       spin.stop();
 
-      if (options.json) {
+      if (command.optsWithGlobals().json) {
         output.json(result);
         return;
       }
@@ -208,7 +208,7 @@ creditsCommand
   .command('deposit-status <txHash>')
   .description('Check the status of a specific deposit transaction')
   .option('--json', 'Output in JSON format')
-  .action(async (txHash: string, options: { json?: boolean }) => {
+  .action(async (txHash: string, _options: unknown, command: Command) => {
     requireAuth();
 
     const spin = output.spinner('Checking transaction status...').start();
@@ -217,7 +217,7 @@ creditsCommand
       const result = await getDepositStatus(txHash);
       spin.stop();
 
-      if (options.json) {
+      if (command.optsWithGlobals().json) {
         output.json(result);
         return;
       }
